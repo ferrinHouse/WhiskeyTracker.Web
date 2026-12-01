@@ -1,0 +1,22 @@
+@model List<WhiskeyTracker.Web.Services.PreferenceStat>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted small">None of your rated whiskies have this set yet.</p>
+}
+else
+{
+    <table class="table table-sm table-striped align-middle">
+        <thead><tr><th>Name</th><th class="text-end">Tastings</th><th class="text-end">Avg rating</th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Label</td>
+                    <td class="text-end">@p.TastingCount</td>
+                    <td class="text-end fw-bold">@p.AverageRating.ToString("0.0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
