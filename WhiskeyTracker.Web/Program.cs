@@ -105,7 +105,6 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 });
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TastingSessionService>();
-builder.Services.AddScoped<WhiskeyTracker.Web.Services.StatsService>();
 var app = builder.Build();
 // ---------------------------------------------------------
 // 2. DATA SEEDING (Config Driven)
