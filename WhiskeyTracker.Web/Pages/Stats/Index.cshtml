@@ -1,0 +1,85 @@
+@page
+@model WhiskeyTracker.Web.Pages.Stats.IndexModel
+@using WhiskeyTracker.Web.Services
+@{
+    ViewData["Title"] = "My Stats";
+    var s = Model.Stats;
+    var cheapest = s.DramCosts.Take(5).ToList();
+    var priciest = s.DramCosts.AsEnumerable().Reverse().Take(5).ToList();
+}
+
+<div class="container mt-4">
+    <h1 class="mb-1"><i class="bi bi-bar-chart-line me-2"></i>My Stats</h1>
+    <p class="text-muted">Bottles across all your collections, and ratings from your own tasting notes.</p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-muted">Bottles</div>
+                <div class="fs-3 fw-bold" data-stat="bottles">@s.BottleCount</div>
+                <div class="small text-muted">@s.FullCount full · @s.OpenedCount open · @s.EmptyCount empty</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-muted">Total spend</div>
+                <div class="fs-3 fw-bold" data-stat="spend">@s.TotalSpend.ToString("C")</div>
+                <div class="small text-muted">@s.PricedBottleCount priced bottle@(s.PricedBottleCount == 1 ? "" : "s")</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-muted">Value still in bottles</div>
+                <div class="fs-3 fw-bold" data-stat="remaining">@s.RemainingValue.ToString("C")</div>
+                <div class="small text-muted">Purchase price × fill level</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="small text-muted">Avg cost per dram</div>
+                <div class="fs-3 fw-bold" data-stat="dram">@(s.AverageCostPerDram?.ToString("C") ?? "—")</div>
+                <div class="small text-muted">@StatsService.DramMl ml (~2 oz) pour</div>
+            </div></div>
+        </div>
+    </div>
+
+    @if (s.DramCosts.Count <= 5)
+    {
+        @* Too few bottles for separate best/priciest lists: they would repeat the same rows. *@
+        <h2 class="h5">Cost per dram</h2>
+        <div class="mb-4">@await Html.PartialAsync("_DramTable", s.DramCosts)</div>
+    }
+    else
+    {
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <h2 class="h5">Best value drams</h2>
+                @await Html.PartialAsync("_DramTable", cheapest)
+            </div>
+            <div class="col-md-6">
+                <h2 class="h5">Priciest drams</h2>
+                @await Html.PartialAsync("_DramTable", priciest)
+            </div>
+        </div>
+    }
+
+    <h2 class="h5">Your palate</h2>
+    @if (s.TastingCount == 0)
+    {
+        <div class="alert alert-info">Rate a few whiskies in a tasting session to see which regions and styles you favor.</div>
+    }
+    else
+    {
+        <p class="text-muted">@s.TastingCount rated tasting@(s.TastingCount == 1 ? "" : "s"), average @s.AverageRating?.ToString("0.0") / 5.</p>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <h3 class="h6">Favorite regions</h3>
+                @await Html.PartialAsync("_PreferenceTable", s.FavoriteRegions)
+            </div>
+            <div class="col-md-6">
+                <h3 class="h6">Favorite types</h3>
+                @await Html.PartialAsync("_PreferenceTable", s.FavoriteTypes)
+            </div>
+        </div>
+    }
+</div>
